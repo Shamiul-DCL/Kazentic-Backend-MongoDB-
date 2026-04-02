@@ -1,0 +1,39 @@
+{
+  "compilerOptions": {
+    "module": "commonjs",
+    "declaration": true,
+    "removeComments": true,
+    "emitDecoratorMetadata": true,
+    "experimentalDecorators": true,
+    "allowSyntheticDefaultImports": true,
+    "target": "ES2019",
+    "sourceMap": true,
+    "outDir": "./dist",
+    "baseUrl": "./",
+    "strict": true,
+    "esModuleInterop": true,
+    "moduleResolution": "node",
+    "incremental": true,
+    "skipLibCheck": true,
+    "typeRoots": ["./src/@types"],
+    "paths": {
+      // Base paths to look for modules.
+      "@/src/*": ["src/*"],
+      "@/bot/*": ["src/modules/bot/*"],
+      "@/types/*": ["src/@types/*"],
+      "@/common/*": ["src/common/*"],
+      "@/authentication/*": ["src/authentication/*"],
+      "@/dauthentication/*": ["src/authentication/*"],
+      "@/config/*": ["src/config/*"],
+      "@/database/*": ["src/database/*"],
+      "@/jobs/*": ["src/jobs/*"],
+      "@/mails/*": ["src/mails/*"],
+      "@/modules/*": ["src/modules/*"],
+      "@/providers/*": ["src/providers/*"],
+      "@/web3Modules/*": ["src/web3Modules/*"],
+      "@/dweb3Modules/*": ["src/web3Modules/*"],
+      
+      
+    }
+  }
+}
