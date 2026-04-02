@@ -1,4 +1,5 @@
 import { Module } from "@nestjs/common";
+import { APP_GUARD } from "@nestjs/core";
 import { ConfigModule, ConfigService } from "@nestjs/config";
 import { JwtModule } from "@nestjs/jwt";
 import { PassportModule } from "@nestjs/passport";
@@ -9,12 +10,15 @@ import { AuthController } from "./auth.controller";
 import { AuthService } from "./auth.service";
 import { JwtStrategy, RefreshJwtStrategy } from "./strategy";
 import { UsersModule } from "../user/user.module";
+import { JwtAuthGuard } from "./guards";
 
 @Module({
     imports: [
         ConfigModule,
+        PassportModule.register({
+            defaultStrategy: "jwt",
+        }),
         JwtModule.register({}),
-        PassportModule,
         UsersModule,
         ThrottlerModule.forRootAsync({
             imports: [
@@ -40,10 +44,10 @@ import { UsersModule } from "../user/user.module";
             inject: [ConfigService, RedisToken()],
             useFactory: (configService: ConfigService, redis: any) => {
                 const limit = Number(
-                    configService.get<string>("AUTH_LOGIN_THROTTLE_LIMIT") ?? "5"
+                    configService.get<string>("AUTH_LOGIN_THROTTLE_LIMIT") ?? "5",
                 );
                 const ttl = Number(
-                    configService.get<string>("AUTH_LOGIN_THROTTLE_TTL_MS") ?? "60000"
+                    configService.get<string>("AUTH_LOGIN_THROTTLE_TTL_MS") ?? "60000",
                 );
 
                 return {
@@ -60,7 +64,16 @@ import { UsersModule } from "../user/user.module";
         }),
     ],
     controllers: [AuthController],
-    providers: [AuthService, JwtStrategy, RefreshJwtStrategy],
+    providers: [
+        AuthService,
+        JwtStrategy,
+        RefreshJwtStrategy,
+        JwtAuthGuard,
+        {
+            provide: APP_GUARD,
+            useExisting: JwtAuthGuard,
+        },
+    ],
     exports: [AuthService],
 })
 export class AuthModule {}

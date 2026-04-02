@@ -1,5 +1,6 @@
-export interface BearerToken {
-  user_id: number | string;
-  email: string;
-  role: "personal" | "team" | "organization";
+export interface AccessTokenPayload {
+    sub: string;
+    email: string;
+    role: string;
+    type: "access";
 }

@@ -1,9 +1,9 @@
 import {
-    Injectable,
     ConflictException,
-    NotFoundException,
+    Injectable,
     InternalServerErrorException,
     Logger,
+    NotFoundException,
 } from "@nestjs/common";
 import { InjectModel } from "@nestjs/mongoose";
 import { FilterQuery, Model } from "mongoose";
@@ -148,22 +148,88 @@ export class UsersService {
         }
     }
 
-    async findOneBy(options: any): Promise<UserDocument | null> {
+    async findOneBy(options: unknown): Promise<UserDocument | null> {
         const filter = this.normalizeFilter(options);
         return this.userModel.findOne(filter).exec();
     }
 
-    private normalizeFilter(options: any): FilterQuery<UserDocument> {
+    async findAuthUserByEmail(email: string): Promise<UserDocument | null> {
+        return this.userModel
+            .findOne({ email: email.toLowerCase().trim() })
+            .select("+password +hashedRefreshToken")
+            .exec();
+    }
+
+    async findAuthUserById(id: string): Promise<UserDocument | null> {
+        return this.userModel
+            .findOne({ id })
+            .select("+password +hashedRefreshToken")
+            .exec();
+    }
+
+    async updateRefreshTokenHash(
+        userId: string,
+        refreshToken: string,
+    ): Promise<void> {
+        const hashedRefreshToken = await argon.hash(refreshToken);
+
+        await this.userModel
+            .updateOne(
+                { id: userId },
+                {
+                    $set: {
+                        hashedRefreshToken,
+                    },
+                },
+            )
+            .exec();
+    }
+
+    async clearRefreshToken(userId: string): Promise<void> {
+        await this.userModel
+            .updateOne(
+                { id: userId },
+                {
+                    $set: {
+                        hashedRefreshToken: null,
+                    },
+                },
+            )
+            .exec();
+    }
+
+    async updatePasswordHash(userId: string, password: string): Promise<void> {
+        const hashedPassword = await argon.hash(password);
+
+        await this.userModel
+            .updateOne(
+                { id: userId },
+                {
+                    $set: {
+                        password: hashedPassword,
+                        hashedRefreshToken: null,
+                    },
+                },
+            )
+            .exec();
+    }
+
+    private normalizeFilter(options: unknown): FilterQuery<UserDocument> {
         if (!options) {
             return {};
         }
 
-        if (options.where && typeof options.where === "object") {
-            return options.where;
+        if (
+            typeof options === "object" &&
+            options !== null &&
+            "where" in options &&
+            typeof (options as { where?: unknown }).where === "object"
+        ) {
+            return (options as { where: FilterQuery<UserDocument> }).where;
         }
 
         if (typeof options === "object") {
-            return options;
+            return options as FilterQuery<UserDocument>;
         }
 
         return {};

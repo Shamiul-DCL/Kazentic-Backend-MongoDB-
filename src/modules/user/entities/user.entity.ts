@@ -15,31 +15,31 @@ export class User {
         unique: true,
         default: () => randomUUID(),
     })
-    id: string="";
+    id: string = "";
 
     @Prop({
         required: true,
         trim: true,
     })
-    firstName: string="";
+    firstName: string = "";
 
     @Prop({
         required: true,
         trim: true,
     })
-    lastName: string="";
+    lastName: string = "";
 
     @Prop({
         required: true,
         trim: true,
     })
-    username: string="";
+    username: string = "";
 
     @Prop({
         required: true,
         trim: true,
     })
-    phone: string="";
+    phone: string = "";
 
     @Prop({
         required: true,
@@ -47,12 +47,20 @@ export class User {
         lowercase: true,
         trim: true,
     })
-    email: string="";
+    email: string = "";
 
     @Prop({
         required: true,
+        select: false,
     })
-    password: string="";
+    password: string = "";
+
+    @Prop({
+        type: String,
+        default: null,
+        select: false,
+    })
+    hashedRefreshToken: string | null = null;
 
     @Prop()
     picture?: string;
@@ -76,16 +84,20 @@ export const UserSchema = SchemaFactory.createForClass(User);
 
 UserSchema.set("toJSON", {
     versionKey: false,
-    transform: (_doc, ret:any) => {
+    transform: (_doc, ret: any) => {
         delete ret._id;
+        delete ret.password;
+        delete ret.hashedRefreshToken;
         return ret;
     },
 });
 
 UserSchema.set("toObject", {
     versionKey: false,
-    transform: (_doc, ret:any) => {
+    transform: (_doc, ret: any) => {
         delete ret._id;
+        delete ret.password;
+        delete ret.hashedRefreshToken;
         return ret;
     },
 });

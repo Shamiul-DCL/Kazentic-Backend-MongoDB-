@@ -1,22 +1,45 @@
-import { Injectable } from "@nestjs/common";
+import { Injectable, UnauthorizedException } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { PassportStrategy } from "@nestjs/passport";
 import { ExtractJwt, Strategy } from "passport-jwt";
-import { RefreshToken } from "@/modules/auth/interfaces";
+import { Request } from "express";
+import {
+    RefreshTokenPayload,
+    RefreshTokenRequestUser,
+} from "@/modules/auth/interfaces";
 
 @Injectable()
 export class RefreshJwtStrategy extends PassportStrategy(
-  Strategy,
-  "refresh-jwt",
+    Strategy,
+    "jwt-refresh",
 ) {
-  constructor(config: ConfigService) {
-    super({
-      jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
-      secretOrKey: config.get("JWT_REFRESH_SECRET"),
-    });
-  }
+    constructor(config: ConfigService) {
+        super({
+            jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
+            ignoreExpiration: false,
+            secretOrKey: config.get<string>("JWT_REFRESH_SECRET"),
+            passReqToCallback: true,
+        });
+    }
 
-  async validate(payload: RefreshToken) {
-    return { ...payload };
-  }
+    async validate(
+        request: Request,
+        payload: RefreshTokenPayload,
+    ): Promise<RefreshTokenRequestUser> {
+        if (payload.type !== "refresh") {
+            throw new UnauthorizedException("Invalid refresh token");
+        }
+
+        const authorization = request.headers.authorization;
+        const refreshToken = authorization?.replace(/^Bearer\s+/i, "")?.trim();
+
+        if (!refreshToken) {
+            throw new UnauthorizedException("Refresh token is missing");
+        }
+
+        return {
+            ...payload,
+            refreshToken,
+        };
+    }
 }

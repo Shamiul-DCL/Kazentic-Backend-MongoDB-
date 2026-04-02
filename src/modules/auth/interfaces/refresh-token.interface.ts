@@ -1,3 +1,8 @@
-export interface RefreshToken {
-  user_id: string | number;
+export interface RefreshTokenPayload {
+    sub: string;
+    type: "refresh";
+}
+
+export interface RefreshTokenRequestUser extends RefreshTokenPayload {
+    refreshToken: string;
 }
