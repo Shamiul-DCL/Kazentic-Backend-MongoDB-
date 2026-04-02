@@ -1,10 +1,14 @@
 node_modules/
-
-
-# Local
-.env
-dist
-.webpack
+dist/
+coverage/
+.webpack/
 .serverless/**/*.zip
 
-public
+.env
+.env.*
+!.env.example
+
+logs/
+*.log
+
+public/uploads/
