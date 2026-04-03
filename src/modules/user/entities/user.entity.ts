@@ -1,6 +1,7 @@
 import { Prop, Schema, SchemaFactory } from "@nestjs/mongoose";
 import { HydratedDocument } from "mongoose";
 import { randomUUID } from "crypto";
+import { UserRole, USER_ROLE_VALUES } from "@/modules/user/enums";
 
 export type UserDocument = HydratedDocument<User>;
 
@@ -72,9 +73,13 @@ export class User {
     organizationName?: string;
 
     @Prop({
-        default: "personal",
+        type: String,
+        enum: USER_ROLE_VALUES,
+        default: UserRole.PERSONAL,
+        lowercase: true,
+        trim: true,
     })
-    role?: string;
+    role: UserRole = UserRole.PERSONAL;
 
     createdAt?: Date;
     updatedAt?: Date;

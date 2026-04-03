@@ -1,7 +1,9 @@
+import { UserRole } from "@/modules/user/enums";
+
 export interface AuthenticatedUser {
     id: string;
     email: string;
-    role: string;
+    role: UserRole;
     firstName: string;
     lastName: string;
     username: string;

@@ -14,6 +14,7 @@ import {
     RefreshTokenPayload,
 } from "@/modules/auth/interfaces";
 import { UserDocument } from "@/modules/user/entities/user.entity";
+import { UserRole } from "@/modules/user/enums";
 
 @Injectable()
 export class AuthService {
@@ -111,7 +112,7 @@ export class AuthService {
         const accessPayload: AccessTokenPayload = {
             sub: user.id,
             email: user.email,
-            role: user.role ?? "personal",
+            role: user.role ?? UserRole.PERSONAL,
             type: "access",
         };
 

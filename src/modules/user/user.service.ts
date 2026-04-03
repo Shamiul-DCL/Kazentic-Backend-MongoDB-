@@ -10,6 +10,7 @@ import { FilterQuery, Model } from "mongoose";
 import * as argon from "argon2";
 import { User, UserDocument } from "./entities/user.entity";
 import { CreateUserDto, UpdateUserDto } from "./dto/user.dto";
+import { UserRole } from "@/modules/user/enums";
 
 @Injectable()
 export class UsersService {
@@ -44,7 +45,7 @@ export class UsersService {
                 picture: dto.picture,
                 teamName: dto.teamName,
                 organizationName: dto.organizationName,
-                role: dto.role || "personal",
+                role: dto.role ?? UserRole.PERSONAL,
             });
 
             return createdUser;

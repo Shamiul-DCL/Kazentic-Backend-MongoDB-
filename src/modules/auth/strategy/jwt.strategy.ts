@@ -7,6 +7,7 @@ import {
     AccessTokenPayload,
     AuthenticatedUser,
 } from "@/modules/auth/interfaces";
+import { UserRole } from "@/modules/user/enums";
 
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy, "jwt") {
@@ -37,7 +38,7 @@ export class JwtStrategy extends PassportStrategy(Strategy, "jwt") {
         return {
             id: user.id,
             email: user.email,
-            role: user.role ?? "personal",
+            role: user.role ?? UserRole.PERSONAL,
             firstName: user.firstName,
             lastName: user.lastName,
             username: user.username,

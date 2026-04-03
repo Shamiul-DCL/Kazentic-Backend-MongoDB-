@@ -10,7 +10,7 @@ import { AuthController } from "./auth.controller";
 import { AuthService } from "./auth.service";
 import { JwtStrategy, RefreshJwtStrategy } from "./strategy";
 import { UsersModule } from "../user/user.module";
-import { JwtAuthGuard } from "./guards";
+import { JwtAuthGuard, RolesGuard } from "./guards";
 
 @Module({
     imports: [
@@ -69,9 +69,14 @@ import { JwtAuthGuard } from "./guards";
         JwtStrategy,
         RefreshJwtStrategy,
         JwtAuthGuard,
+        RolesGuard,
         {
             provide: APP_GUARD,
             useExisting: JwtAuthGuard,
+        },
+        {
+            provide: APP_GUARD,
+            useExisting: RolesGuard,
         },
     ],
     exports: [AuthService],
